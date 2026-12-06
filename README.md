@@ -154,7 +154,7 @@ The analytics dashboard below is generated and stored in this repository by GitH
 ## ⚡ Recent GitHub Activity
 
 <!-- ACTIVITY:START -->
-- **2026-11-03** · Pushed updates in [`aruncx/aruncx`](https://github.com/aruncx/aruncx)
+_No recent public events are available yet. Private activity is not exposed by this public endpoint._
 <!-- ACTIVITY:END -->
 
 ## 🎥 Arun Xavier Tech
