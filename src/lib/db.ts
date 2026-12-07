@@ -19,7 +19,12 @@ import type {
   TeachingResource,
 } from './types';
 
-const LOCAL_DB_PATH = path.join(process.cwd(), '.local-db.json');
+const LOCAL_DB_PATH = path.join(
+  process.env.VERCEL ? '/tmp' : process.cwd(),
+  '.local-db.json'
+);
+
+let memoryStore: LocalStoreShape | null = null;
 
 export function isAppsScriptConfigured(): boolean {
   const url = process.env.APPS_SCRIPT_URL;
@@ -27,17 +32,29 @@ export function isAppsScriptConfigured(): boolean {
 }
 
 async function readLocalStore(): Promise<LocalStoreShape> {
+  if (memoryStore) return memoryStore;
   try {
     const raw = await fs.readFile(LOCAL_DB_PATH, 'utf8');
-    return JSON.parse(raw) as LocalStoreShape;
+    memoryStore = JSON.parse(raw) as LocalStoreShape;
+    return memoryStore;
   } catch {
-    await fs.writeFile(LOCAL_DB_PATH, JSON.stringify(INITIAL_SEED_DATA, null, 2), 'utf8');
-    return structuredClone(INITIAL_SEED_DATA);
+    memoryStore = structuredClone(INITIAL_SEED_DATA);
+    try {
+      await fs.writeFile(LOCAL_DB_PATH, JSON.stringify(memoryStore, null, 2), 'utf8');
+    } catch {
+      /* Read-only filesystem: keep in-memory store */
+    }
+    return memoryStore;
   }
 }
 
 async function writeLocalStore(store: LocalStoreShape): Promise<void> {
-  await fs.writeFile(LOCAL_DB_PATH, JSON.stringify(store, null, 2), 'utf8');
+  memoryStore = store;
+  try {
+    await fs.writeFile(LOCAL_DB_PATH, JSON.stringify(store, null, 2), 'utf8');
+  } catch {
+    /* Read-only filesystem: keep in-memory store */
+  }
 }
 
 async function callAppsScript<T>(
