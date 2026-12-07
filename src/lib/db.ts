@@ -235,12 +235,12 @@ export async function deleteRecord(
 }
 
 export async function getProfile(): Promise<ProfileData> {
-  const rows = await listCollection<ProfileData>('profile', { includeDrafts: true });
+  const rows = await listCollection<ProfileData>('profile', { includeDrafts: false });
   return rows[0] || INITIAL_SEED_DATA.profile[0];
 }
 
 export async function getSettingsMap(): Promise<Record<string, string>> {
-  const rows = await listCollection<SiteSetting>('settings', { includeDrafts: true });
+  const rows = await listCollection<SiteSetting>('settings', { includeDrafts: false });
   const map: Record<string, string> = {};
   rows.forEach((r) => {
     map[r.key] = r.value;
